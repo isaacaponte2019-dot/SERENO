@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sereno</title>
+<meta name="description" content="Sereno: controla tu sueño tomando en cuenta tu sensación y percepción.">
+<meta name="theme-color" content="#0f1533">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, calm, nocturnal
+   IDEA a shipped sleep app on a phone, next to its designer's annotation sheet
+   PICTURE the phone itself: hours ring, brain waves, hypnogram, weekly bars
+   COLOUR night indigo ground, moon-white ink, calm teal for 8 h or more, orange and red for deficit
+   TYPE Nunito, rounded and friendly
+   LAYOUT the app fills the phone screen; on a computer it sits in a centred 480px column */
+:root{color-scheme:dark;--bg:#0a0f24;--ink:#eef1ff;--mut:#a7b0d8;--line:#28336a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #9fb4ff;outline-offset:2px}
+html,body{height:100%}
+.wrap{height:100%;display:grid;justify-content:center;background:#060a1c}
+.phone{--bg:#0f1533;--card:#182152;--card2:#212c66;--ink:#eef1ff;--mut:#aab3dc;--line:#2e3a78;--ok:#5fd4b8;--warn:#ffa24c;--bad:#ff5a64;--acc:#9fb4ff;--accink:#0f1533;
+ width:min(100vw,480px);height:100%;background:var(--bg);color:var(--ink);position:relative;overflow:hidden;display:flex;flex-direction:column;transition:background .3s,color .3s;padding-top:env(safe-area-inset-top,0px)}
+.phone.night{--bg:#140d08;--card:#22170f;--card2:#2e2016;--ink:#f2dcc0;--mut:#bfa184;--line:#3d2c1f;--ok:#c6cf73;--warn:#f0a450;--bad:#f0625a;--acc:#e9b47c;--accink:#140d08}
+.sb{display:flex;justify-content:space-between;padding:12px 26px 4px;font-size:14px;font-weight:700}
+.top{display:flex;justify-content:space-between;align-items:center;padding:14px 20px 10px}
+.top h1{font-size:26px;line-height:1.05;margin:0;font-weight:900;letter-spacing:-.02em}
+.top p{margin:0;color:var(--mut);font-size:14px}
+.ib{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center}
+.ib svg{width:22px;height:22px}
+main{flex:1;overflow-y:auto;padding:4px 16px 96px;scrollbar-width:thin}
+.view{display:none;animation:fade .25s ease}
+.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border-radius:22px;padding:16px;margin-bottom:12px}
+.card h2{font-size:17px;margin:0 0 8px;font-weight:800}
+.card h3{font-size:15px;margin:0 0 4px;font-weight:800}
+.mut{color:var(--mut);font-size:14px}
+.ring{display:grid;place-items:center;position:relative;margin:4px auto 6px;width:220px;height:220px}
+.ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.ring .big{font-size:40px;text-align:center;font-weight:900;line-height:1;letter-spacing:-.03em;white-space:nowrap}
+.ring .big small{font-size:22px}
+.ring .sub{font-size:13px;color:var(--mut);text-align:center;max-width:150px;margin:6px auto 0}
+.msg{border-radius:20px;padding:14px 16px;margin-bottom:12px;border:2px solid}
+.msg b{display:block;font-size:18px;font-weight:900}
+.msg p{margin:2px 0 0;font-size:15px}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.msg.ok{background:color-mix(in srgb,var(--ok) 14%,var(--card));border-color:var(--ok)}
+.msg.warn{background:color-mix(in srgb,var(--warn) 14%,var(--card));border-color:var(--warn)}
+.msg.bad{background:color-mix(in srgb,var(--bad) 16%,var(--card));border-color:var(--bad);animation:pulse 2.4s ease-in-out 2}
+@keyframes pulse{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--bad) 30%,transparent)}}
+.msg p{color:var(--ink)}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center;font-size:13px;color:var(--mut)}
+.week i{display:block;height:34px;border-radius:10px;margin-bottom:4px;font-style:normal;font-weight:800;color:var(--accink);display:grid;place-items:center;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+.chip{background:var(--card2);border-radius:99px;padding:6px 12px;font-size:14px;font-weight:700;white-space:nowrap}
+.tips{margin:8px 0 0;padding:0;list-style:none}
+.tips li{padding:8px 0 8px 22px;position:relative;font-size:15px;border-top:1px solid var(--line)}
+.tips li::before{content:"";position:absolute;left:4px;top:16px;width:8px;height:8px;border-radius:50%;background:var(--acc)}
+label.l{display:block;font-weight:800;font-size:14px;margin:12px 0 6px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+input[type=time],input[type=date]{width:100%;min-height:48px;font-size:18px;font-weight:800;border-radius:14px;border:1px solid var(--line);background:var(--card2);padding:6px 10px;color-scheme:dark}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+.seg button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card2);font-size:14px;font-weight:700;padding:4px 2px}
+.seg button[aria-pressed=true]{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+input[type=range]{width:100%;accent-color:var(--acc);height:44px}
+.live{display:flex;justify-content:space-between;align-items:center;font-weight:800;border-radius:14px;padding:10px 14px;margin-top:10px;background:var(--card2)}
+.live span:last-child{font-size:22px;white-space:nowrap}
+.cta{width:100%;min-height:54px;border:0;border-radius:18px;background:var(--acc);color:var(--accink);font-size:17px;font-weight:900;margin:4px 0 12px}
+.cta:active{transform:scale(.98)}
+.ghost{background:none;border:1px solid var(--line);border-radius:14px;min-height:44px;padding:0 14px;font-weight:700}
+.wave{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.wave:first-of-type{border-top:0}
+.wave b{font-size:16px;display:block}
+.wave svg{width:100%;height:36px;display:block}
+.wave p{grid-column:1/-1;margin:0;font-size:14px;color:var(--mut)}
+.hz{font-size:13px;color:var(--mut);white-space:nowrap}
+.fig{position:relative;height:190px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:700 12px Nunito,sans-serif;fill:var(--mut)}
+.stage{display:grid;grid-template-columns:54px minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.stage .tag{border-radius:12px;display:grid;place-items:center;font-weight:900;height:44px;color:var(--accink)}
+.stage p{margin:0;font-size:14px}
+.stage small{color:var(--mut);font-size:13px}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.figs div{background:var(--card);border-radius:18px;padding:12px 10px}
+.figs b{display:block;font-size:22px;font-weight:900;line-height:1.1;white-space:nowrap}
+.figs span{font-size:13px;color:var(--mut)}
+.bars .r{display:grid;grid-template-columns:38px minmax(0,1fr) 58px;gap:8px;align-items:center;margin:7px 0;font-size:14px}
+.track{height:20px;background:var(--card2);border-radius:8px;position:relative}
+.track i{position:absolute;left:0;top:0;bottom:0;border-radius:8px}
+.track::after{content:"";position:absolute;left:80%;top:-4px;bottom:-4px;border-left:2px dashed var(--ink);opacity:.6}
+.bars .v{text-align:right;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;font-size:14px;padding:8px 0;border-top:1px solid var(--line)}
+.cmp b{white-space:nowrap}
+.log{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.log button{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--mut)}
+.breath{width:210px;height:210px;margin:6px auto 4px;display:grid;place-items:center;position:relative}
+.breath i{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 40% 35%,color-mix(in srgb,var(--acc) 70%,white),var(--acc) 55%,color-mix(in srgb,var(--acc) 40%,var(--bg)));transform:scale(.55);transition:transform 4s ease-in-out;opacity:.9}
+.breath span{position:relative;font-weight:900;font-size:20px;color:var(--accink);text-align:center;line-height:1.15}
+.snd{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.snd button{min-width:92px}
+.snd button[aria-pressed=true]{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+.chk{display:flex;gap:12px;align-items:center;min-height:48px;border-top:1px solid var(--line);font-size:15px;cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:var(--acc);flex:none}
+nav{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 6px max(10px,env(safe-area-inset-bottom,0px))}
+nav button{background:none;border:0;display:grid;justify-items:center;gap:2px;font-size:12px;font-weight:700;color:var(--mut);min-height:52px;padding:4px 0;border-radius:14px}
+nav svg{width:24px;height:24px}
+nav button[aria-current=page]{color:var(--acc)}
+nav button[aria-current=page] svg{transform:translateY(-1px)}
+.toast{position:absolute;left:16px;right:16px;bottom:92px;background:var(--ok);color:var(--accink);font-weight:800;padding:12px 16px;border-radius:16px;transform:translateY(20px);opacity:0;transition:.3s;pointer-events:none;text-align:center}
+.toast.on{transform:none;opacity:1}
+.welcome{position:absolute;inset:0;z-index:5;background:var(--bg);display:flex;flex-direction:column;justify-content:center;padding:32px 24px;gap:10px}
+.welcome[hidden]{display:none}
+.welcome h2{font-size:40px;line-height:1.05;margin:0;font-weight:900;letter-spacing:-.02em}
+.welcome p{color:var(--mut);margin:0 0 8px}
+.txt{width:100%;min-height:52px;font-size:18px;font-weight:700;border-radius:14px;border:1px solid var(--line);background:var(--card2);padding:8px 14px}
+.moon{width:96px;height:96px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff7dc,#e9d9a8 60%,#b9a674);box-shadow:-22px -6px 0 0 var(--bg) inset;margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div class="wrap">
+<div class="phone" id="phone">
+  <div class="top"><div><h1 id="ttl">Hola</h1><p id="sub">Así dormiste anoche</p></div>
+  <button class="ib" id="nightBtn" aria-pressed="false" aria-label="Modo nocturno"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button></div>
+ <main id="main">
+  <section class="view on" id="v-inicio"></section>
+  <section class="view" id="v-registrar">
+   <form id="f" class="card" novalidate>
+    <h2>Registrar mi noche</h2>
+    <label class="l" for="fd">Noche del</label><input type="date" id="fd">
+    <div class="row2"><div><label class="l" for="fb">Me acosté</label><input type="time" id="fb" value="23:30"></div>
+    <div><label class="l" for="fw">Me desperté</label><input type="time" id="fw" value="06:45"></div></div>
+    <div class="live" id="live"><span>Total</span><span></span></div>
+    <h3 style="margin-top:18px">Ambiente sensorial</h3><p class="mut" style="margin:0">Lo que tus sentidos recibieron al dormir</p>
+    <label class="l">Luz en el cuarto</label><div class="seg" data-k="luz"><button type="button">Oscuro</button><button type="button">Tenue</button><button type="button">Con luz</button></div>
+    <label class="l">Ruido</label><div class="seg" data-k="ruido"><button type="button">Silencio</button><button type="button">Algo</button><button type="button">Mucho</button></div>
+    <label class="l" for="ft">Temperatura: <span id="ftv">19 °C</span></label><input type="range" id="ft" min="12" max="30" value="19">
+    <h3 style="margin-top:14px">Percepción</h3><p class="mut" style="margin:0">Cómo lo sentiste tú, no el reloj</p>
+    <label class="l">Al despertar me sentí</label><div class="seg" data-k="sens"><button type="button">Agotado</button><button type="button">Cansado</button><button type="button">Normal</button><button type="button">Bien</button><button type="button">Renovado</button></div>
+    <label class="l">Estrés antes de dormir</label><div class="seg" data-k="estres"><button type="button">1</button><button type="button">2</button><button type="button">3</button><button type="button">4</button><button type="button">5</button></div>
+    <p class="mut" style="margin:4px 0 14px">1 = tranquilo, 5 = muy estresado</p>
+    <button class="cta" type="submit">Guardar noche</button>
+   </form>
+  </section>
+  <section class="view" id="v-aprender">
+   <div class="card"><h2>Ondas cerebrales</h2><p class="mut" style="margin:0 0 6px">Tu cerebro cambia de ritmo al pasar de la vigilia al sueño profundo. Mientras más lenta la onda, más profundo el descanso.</p><div id="waves"></div></div>
+   <div class="card"><h2>Una noche típica: ciclos de 90 min</h2><p class="mut" style="margin:0 0 8px">Hipnograma de 7 h 30 min. Repites 4 a 6 ciclos; el sueño profundo domina al inicio y el REM al final.</p><div class="fig" id="hypno"></div></div>
+   <div class="card"><h2>Fases del sueño</h2><div id="stages"></div></div>
+   <div class="card"><h2>Sensación y percepción al dormir</h2><ul class="tips">
+    <li>El tálamo filtra los estímulos: dormido, tu umbral sensorial sube, pero un ruido brusco aún puede sacarte de N3 o de REM.</li>
+    <li>La luz azul de pantallas frena la melatonina, la hormona que le dice a tu cuerpo que es de noche.</li>
+    <li>El cuerpo necesita bajar su temperatura para dormirse: un cuarto fresco, de unos 18 a 20 °C, ayuda.</li>
+    <li>La percepción engaña: tras un despertar en fase N3 te sientes peor aunque hayas dormido lo mismo (inercia del sueño).</li></ul></div>
+  </section>
+  <section class="view" id="v-stats"></section>
+  <section class="view" id="v-relax">
+   <div class="card" style="text-align:center"><h2>Respiración 4-7-8</h2><p class="mut" style="margin:0">Inhala 4 s, retén 7 s, exhala 8 s. Baja el ritmo cardiaco y la actividad beta.</p>
+    <div class="breath"><i id="bc"></i><span id="bt">Listo</span></div>
+    <p class="mut" id="bn" style="margin:0 0 10px">0 ciclos</p>
+    <button class="cta" id="bbtn" type="button" style="margin:0">Iniciar</button></div>
+   <div class="card"><h2>Sonidos para enmascarar ruido</h2><p class="mut" style="margin:0 0 4px">Un sonido continuo hace menos notorios los ruidos bruscos.</p>
+    <div class="snd"><div><h3>Ruido rosa</h3><span class="mut">Suave y parejo, como viento</span></div><button class="ghost" data-n="pink" aria-pressed="false">Escuchar</button></div>
+    <div class="snd"><div><h3>Ruido marrón</h3><span class="mut">Grave, como lluvia lejana</span></div><button class="ghost" data-n="brown" aria-pressed="false">Escuchar</button></div></div>
+   <div class="card"><h2>Rutina de 30 min antes de dormir</h2>
+    <label class="chk"><input type="checkbox">Atenúa las luces y activa el modo nocturno</label>
+    <label class="chk"><input type="checkbox">Deja el celular fuera de la cama</label>
+    <label class="chk"><input type="checkbox">Ducha tibia: luego tu temperatura baja</label>
+    <label class="chk"><input type="checkbox">Haz 4 ciclos de respiración 4-7-8</label>
+    <label class="chk"><input type="checkbox">Cuarto oscuro, fresco y en silencio</label></div>
+  </section>
+ </main>
+ <form class="welcome" id="welcome" hidden>
+  <div class="moon" aria-hidden="true"></div>
+  <h2>Bienvenido a Sereno</h2>
+  <p>Registra tus noches, entiende tu sueño y descubre cómo la luz, el ruido y la temperatura cambian tu descanso. Tu meta: 8 horas.</p>
+  <label class="l" for="wname">¿Cómo te llamas?</label>
+  <input class="txt" id="wname" autocomplete="given-name" maxlength="24" placeholder="Tu nombre">
+  <button class="cta" type="submit" style="margin-top:12px">Empezar</button>
+  <button class="ghost" type="button" id="wdemo">Explorar con una semana de ejemplo</button>
+ </form>
+ <div class="toast" id="toast" role="status"></div>
+ <nav aria-label="Menú principal">
+  <button data-v="inicio" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/></svg>Inicio</button>
+  <button data-v="registrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Registrar</button>
+  <button data-v="aprender"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12h3l2-5 3 10 3-12 3 9 2-2h4"/></svg>Aprender</button>
+  <button data-v="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V11M12 20V5M19 20v-7"/></svg>Progreso</button>
+  <button data-v="relax"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21c-5-3-8-7-8-11a8 8 0 0 0 8 3 8 8 0 0 0 8-3c0 4-3 8-8 11z"/><path d="M12 13V4"/></svg>Relajarse</button>
+ </nav>
+</div>
+
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const KEY='sereno-v1', phone=$('#phone');
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
+const sample=()=>[[7,'23:50','07:02',1,0,20,3,3],[6,'22:45','07:05',0,0,19,5,1],[5,'00:40','06:35',2,1,23,1,4],[4,'23:00','07:00',0,0,18,4,2],[3,'00:10','06:40',1,2,22,2,4],[2,'22:30','07:05',0,0,19,5,2],[1,'23:40','06:50',1,1,21,3,3]]
+ .map(([n,bed,wake,luz,ruido,temp,sens,estres])=>({d:ago(n),bed,wake,luz,ruido,temp,sens,estres}));
+let data=null;
+try{data=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!Array.isArray(data))data=[];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const name=()=>{try{return localStorage.getItem(KEY+'-name')||''}catch(e){return ''}};
+const setName=v=>{try{localStorage.setItem(KEY+'-name',v)}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}};
+const dur=(b,w)=>{const[a,c]=b.split(':').map(Number),[x,y]=w.split(':').map(Number);let m=x*60+y-(a*60+c);if(m<=0)m+=1440;return m/60};
+const st=h=>h>=8?'ok':h>=7?'warn':'bad';
+const fmt=h=>{const m=Math.round(h*60);return m<60?m+' min':Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')+' min'};
+const DIAS=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+const day=s=>DIAS[new Date(s+'T12:00').getDay()];
+const sorted=()=>data.slice().sort((a,b)=>a.d<b.d?-1:1);
+const LUZ=['Oscuro','Tenue','Con luz'],RUIDO=['Silencio','Algo de ruido','Mucho ruido'],SENS=['Agotado','Cansado','Normal','Bien','Renovado'];
+const OKMSG=['Hoy tu memoria y tu ánimo estarán en su mejor nivel.','Tu cerebro completó sus ciclos de reparación: tendrás más energía y paciencia.','Tu atención y tus reflejos rinden más hoy. ¡Sigue así!'];
+const col=s=>`var(--${s})`;
+
+function inicio(){
+ const all=sorted(),n=all[all.length-1];
+ const v=$('#v-inicio');
+ if(!n){v.innerHTML='<div class="card" style="text-align:center;padding:28px 18px"><div class="moon" style="margin:0 auto 14px" aria-hidden="true"></div><h2>Aún no hay noches</h2><p class="mut">Cuéntale a Sereno cómo dormiste anoche: toma menos de 30 segundos.</p><button class="cta" id="goReg">Registrar mi noche</button></div>';$('#goReg').onclick=()=>go('registrar');return}
+ const h=dur(n.bed,n.wake),s=st(h),falta=fmt(8-h),p=Math.min(h/8,1),C=2*Math.PI*96;
+ let streak=0;for(let i=all.length-1;i>=0&&dur(all[i].bed,all[i].wake)>=8;i--)streak++;
+ const msg=s==='ok'?['¡Meta cumplida!',`Dormiste ${fmt(h)}. ${OKMSG[all.length%3]}`]
+  :s==='warn'?['Casi llegas a tu meta',`Dormiste ${fmt(h)}. Te faltaron ${falta}: tu concentración puede bajar por la tarde.`]
+  :['Sueño insuficiente',`Solo dormiste ${fmt(h)}. Te faltaron ${falta}. Con menos de 7 h bajan tu atención, tu memoria y tu control emocional.`];
+ const tips=[];
+ if(n.luz>0)tips.push('Había luz en tu cuarto: la luz frena la melatonina. Prueba cortinas opacas o un antifaz.');
+ if(n.ruido>0)tips.push('Hubo ruido: activa ruido rosa en Relajarse o usa tapones.');
+ if(n.temp>21)tips.push(`A ${n.temp} °C tu cuerpo no logra enfriarse: intenta bajar a 18–20 °C.`);
+ if(n.temp<17)tips.push(`A ${n.temp} °C hace frío: una manta extra evita microdespertares.`);
+ if(n.estres>=4)tips.push('Te acostaste con estrés alto: haz 4 ciclos de respiración 4-7-8 antes de apagar la luz.');
+ if(dur(n.bed,n.wake)<8)tips.push('Para llegar a 8 h mañana, acuéstate a las '+lateBed(n.wake)+'.');
+ if(!tips.length)tips.push('Tu ambiente fue ideal: oscuro, silencioso y fresco. Repítelo esta noche.');
+ const last7=all.slice(-7);
+ v.innerHTML=`<div class="card" style="padding-top:10px">
+  <div class="ring"><svg viewBox="0 0 220 220"><circle cx="110" cy="110" r="96" fill="none" stroke="var(--card2)" stroke-width="18"/>
+  <circle cx="110" cy="110" r="96" fill="none" stroke="${col(s)}" stroke-width="18" stroke-linecap="round" stroke-dasharray="${C*p} ${C}"/></svg>
+  <div><div class="big ${s}">${Math.floor(h)}<small> h </small>${String(Math.round(h*60)%60).padStart(2,'0')}<small> min</small></div>
+  <div class="sub">meta 8 h<br>${n.bed} a ${n.wake}</div></div></div></div>
+  <div class="msg ${s}" role="status"><b>${msg[0]}</b><p>${msg[1]}</p></div>
+  <div class="card"><h2>Tu semana</h2><div class="week">${last7.map(e=>{const x=dur(e.bed,e.wake);return `<div><i style="background:${col(st(x))}">${x.toFixed(1)}</i>${day(e.d)}</div>`}).join('')}</div>
+  <p class="mut" style="margin:10px 0 0">${streak?`Racha: ${streak} ${streak>1?'noches seguidas':'noche'} con 8 h o más.`:'Sin racha activa: una noche de 8 h la inicia.'}</p></div>
+  <div class="card"><h2>Tu ambiente anoche</h2><div class="chips"><span class="chip">${LUZ[n.luz]}</span><span class="chip">${RUIDO[n.ruido]}</span><span class="chip">${n.temp} °C</span><span class="chip">Te sentiste: ${SENS[n.sens-1]}</span></div>
+  <ul class="tips">${tips.map(t=>`<li>${t}</li>`).join('')}</ul></div>`;
+}
+function lateBed(w){const[x,y]=w.split(':').map(Number);let m=(x*60+y-480+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
+
+function stats(){
+ const all=sorted(),l=all.slice(-7),hs=l.map(e=>dur(e.bed,e.wake));
+ const v=$('#v-stats');
+ if(!l.length){v.innerHTML='<div class="card"><h2>Aún no hay datos</h2><p class="mut">Registra tu primera noche y aquí verás tu progreso.</p></div>'+ajustes();return}
+ const avg=hs.reduce((a,b)=>a+b,0)/hs.length,good=hs.filter(h=>h>=8).length,debt=hs.reduce((a,h)=>a+Math.max(0,8-h),0);
+ const mean=(arr)=>arr.length?arr.reduce((a,b)=>a+b,0)/arr.length:null;
+ const by=(f)=>mean(l.filter(f).map(e=>dur(e.bed,e.wake)));
+ const sBy=(f)=>mean(l.filter(f).map(e=>e.sens));
+ const fh=x=>x==null?'sin datos':fmt(x);
+ const rows=[['Cuarto oscuro',by(e=>e.luz===0)],['Con algo de luz',by(e=>e.luz>0)],['En silencio',by(e=>e.ruido===0)],['Con ruido',by(e=>e.ruido>0)]];
+ const s8=sBy(e=>dur(e.bed,e.wake)>=8),s7=sBy(e=>dur(e.bed,e.wake)<8);
+ v.innerHTML=`<div class="figs"><div><b class="${st(avg)}">${avg.toFixed(1)} h</b><span>promedio</span></div><div><b>${good} de ${l.length}</b><span>noches con 8 h</span></div><div><b class="${debt>3?'bad':debt>0?'warn':'ok'}">${fmt(debt).replace(' min','m').replace(' h ','h ')}</b><span>deuda de sueño</span></div></div>
+ <div class="card bars"><h2>Horas por noche</h2><p class="mut" style="margin:0 0 4px">La línea punteada es tu meta de 8 h.</p>
+ ${l.map((e,i)=>`<div class="r"><span>${day(e.d)}</span><div class="track"><i style="width:${Math.min(hs[i]/10,1)*100}%;background:${col(st(hs[i]))}"></i></div><span class="v ${st(hs[i])}">${hs[i].toFixed(1)} h</span></div>`).join('')}</div>
+ <div class="card"><h2>Ambiente y sueño</h2><p class="mut" style="margin:0 0 4px">Horas promedio según lo que percibieron tus sentidos</p>
+ ${rows.map(r=>`<div class="cmp"><span>${r[0]}</span><b class="${r[1]==null?'':st(r[1])}">${fh(r[1])}</b></div>`).join('')}
+ <div class="cmp"><span>Sensación al despertar con 8 h o más</span><b>${s8==null?'sin datos':SENS[Math.round(s8)-1]}</b></div>
+ <div class="cmp"><span>Sensación al despertar con menos de 8 h</span><b>${s7==null?'sin datos':SENS[Math.round(s7)-1]}</b></div></div>
+ <div class="card"><h2>Registros</h2>${all.slice().reverse().map(e=>`<div class="log"><span><b class="${st(dur(e.bed,e.wake))}">${fmt(dur(e.bed,e.wake))}</b> · ${day(e.d)} ${e.d.slice(8)}/${e.d.slice(5,7)} · ${e.bed}–${e.wake}</span><button data-del="${e.d}" aria-label="Borrar noche del ${e.d}">✕</button></div>`).join('')}
+ </div>`+ajustes();
+}
+
+function ajustes(){return `<div class="card"><h2>Ajustes</h2>
+ <label class="l" for="sname">Tu nombre</label><div style="display:flex;gap:8px"><input class="txt" id="sname" maxlength="24" value="${esc(name())}"><button class="ghost" id="sbname">Guardar</button></div>
+ <label class="l">Tus datos</label><p class="mut" style="margin:0">Se guardan solo en este dispositivo. Exporta una copia para pasarlos a otro.</p>
+ <div class="btns"><button class="ghost" id="sexp">Exportar</button><label class="ghost" style="display:inline-grid;place-items:center;cursor:pointer">Importar<input type="file" id="simp" accept="application/json,.json" hidden></label><button class="ghost" id="reset">Cargar ejemplo</button><button class="ghost bad" id="swipe">Borrar todo</button></div>
+ <p class="mut" style="margin:14px 0 0">Sereno no reemplaza la consulta médica. <a href="../index.html" style="color:var(--acc)">Visitar el sitio web</a></p></div>`}
+const VIEWS={inicio:['Hola','Así dormiste anoche'],registrar:['Registrar','Toma menos de 30 segundos'],aprender:['Aprender','Tu cerebro mientras duermes'],stats:['Progreso','Últimos 7 días'],relax:['Relajarse','Prepárate para dormir']};
+
+function go(k){
+ $$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+k));
+ $$('nav button').forEach(b=>{b.removeAttribute('aria-current');if(b.dataset.v===k)b.setAttribute('aria-current','page')});
+ $('#ttl').textContent=k==='inicio'?(name()?'Hola, '+name():'Hola'):VIEWS[k][0];$('#sub').textContent=VIEWS[k][1];
+ if(k==='inicio')inicio();if(k==='stats')stats();if(k==='aprender')drawH();
+ $('#main').scrollTop=0;
+ try{if(location.hash.slice(1)!==k)history.replaceState(null,'','#'+k)}catch(e){}
+}
+$$('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+
+// form
+const form={luz:0,ruido:0,sens:4,estres:2};
+$$('.seg').forEach(g=>{const k=g.dataset.k,bs=[...g.children],base=k==='sens'||k==='estres'?1:0;
+ const paint=()=>bs.forEach((b,i)=>b.setAttribute('aria-pressed',i+base===form[k])); paint();
+ bs.forEach((b,i)=>b.onclick=()=>{form[k]=i+base;paint()})});
+$('#fd').value=ago(0);
+const live=()=>{const h=dur($('#fb').value||'23:00',$('#fw').value||'07:00'),s=st(h),sp=$('#live').lastChild;sp.textContent=fmt(h);sp.className=s;$('#live').style.boxShadow=`inset 0 0 0 2px ${col(s)}`};
+['#fb','#fw'].forEach(id=>$(id).oninput=live);live();
+$('#ft').oninput=e=>$('#ftv').textContent=e.target.value+' °C';
+const toast=t=>{const x=$('#toast');x.textContent=t;x.classList.add('on');setTimeout(()=>x.classList.remove('on'),2400)};
+$('#f').onsubmit=e=>{e.preventDefault();
+ const r={d:$('#fd').value||ago(0),bed:$('#fb').value||'23:00',wake:$('#fw').value||'07:00',luz:form.luz,ruido:form.ruido,temp:+$('#ft').value,sens:form.sens,estres:form.estres};
+ data=data.filter(x=>x.d!==r.d);data.push(r);save();
+ try{navigator.vibrate&&navigator.vibrate(dur(r.bed,r.wake)>=8?[40]:[80,60,80])}catch(err){}
+ go('inicio');toast('Noche guardada');};
+let wipeArm=false;
+$('#v-stats').onclick=e=>{const d=e.target.closest('[data-del]'),id=e.target.id;if(d){data=data.filter(x=>x.d!==d.dataset.del);save();stats();toast('Registro borrado')}
+ if(id==='reset'){const have=new Set(data.map(x=>x.d));data=data.concat(sample().filter(x=>!have.has(x.d)));save();stats();toast('Semana de ejemplo cargada')}
+ if(id==='sbname'){setName($('#sname').value.trim());toast('Nombre guardado')}
+ if(id==='swipe'){if(!wipeArm){wipeArm=true;e.target.textContent='Toca otra vez para confirmar';setTimeout(()=>{wipeArm=false;const b=$('#swipe');if(b)b.textContent='Borrar todo'},4000)}else{wipeArm=false;data=[];save();stats();toast('Datos borrados')}}
+ if(id==='sexp'){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));a.download='sereno-datos-'+ago(0)+'.json';document.body.appendChild(a);a.click();a.remove();toast('Archivo exportado')}catch(err){toast('No se pudo exportar aquí')}}};
+$('#v-stats').onchange=e=>{if(e.target.id!=='simp'||!e.target.files[0])return;e.target.files[0].text().then(t=>{const arr=JSON.parse(t);if(!Array.isArray(arr))throw 0;
+ const ok=arr.filter(x=>x&&/^\d{4}-\d\d-\d\d$/.test(x.d)&&/^\d\d:\d\d$/.test(x.bed)&&/^\d\d:\d\d$/.test(x.wake)).map(x=>({d:x.d,bed:x.bed,wake:x.wake,luz:Math.min(2,Math.max(0,+x.luz|0)),ruido:Math.min(2,Math.max(0,+x.ruido|0)),temp:Math.min(40,Math.max(0,+x.temp||19)),sens:Math.min(5,Math.max(1,+x.sens|0||3)),estres:Math.min(5,Math.max(1,+x.estres|0||3))}));
+ const m=new Map(data.map(x=>[x.d,x]));ok.forEach(x=>m.set(x.d,x));data=[...m.values()];save();stats();toast(ok.length+' noches importadas')}).catch(()=>toast('El archivo no es válido'))};
+
+// learn
+const W=[['Beta','13–30 Hz',14,5,'Vigilia activa: pensar, resolver, estar alerta. Mucha beta al acostarte se siente como "mente acelerada".','#9fb4ff'],
+ ['Alfa','8–12 Hz',7,9,'Relajación con ojos cerrados. Es la puerta de entrada al sueño.','#7fd6e8'],
+ ['Theta','4–7 Hz',3.5,12,'Somnolencia de la fase N1 y parte del REM. Aparecen imágenes sueltas y sacudidas.','#5fd4b8'],
+ ['Delta','0,5–4 Hz',1.5,16,'Sueño profundo (N3): reparación del cuerpo, hormona del crecimiento y defensas.','#c9a7ff']];
+const wpath=(cyc,amp)=>{let p='';for(let x=0;x<=300;x+=2){const y=20-amp*Math.sin(x/300*cyc*2*Math.PI);p+=(x?'L':'M')+x+' '+y.toFixed(1)}return p};
+$('#waves').innerHTML=W.map(w=>`<div class="wave"><div><b style="color:${w[5]}">${w[0]}</b><span class="hz">${w[1]}</span></div><svg viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true"><path d="${wpath(w[2],w[3])}" fill="none" stroke="${w[5]}" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg><p>${w[4]}</p></div>`).join('');
+const SC={W:'#ffd27a',REM:'#ff8fb1',N1:'#7fd6e8',N2:'#5fd4b8',N3:'#c9a7ff'};
+const ST=[['N1','≈5 %','Transición de alfa a theta. Sueño ligero, fácil de despertar; pueden aparecer sacudidas al "caer".'],
+ ['N2','≈45–55 %','Husos de sueño y complejos K. Bajan la temperatura y el pulso; se consolida la memoria de habilidades.'],
+ ['N3','≈15–25 %','Ondas delta. Sueño profundo y reparador, más largo al inicio de la noche. Despertar aquí causa aturdimiento.'],
+ ['REM','≈20–25 %','Actividad rápida parecida a la vigilia, ojos en movimiento y músculos relajados. Sueños vívidos y memoria emocional; crece hacia la mañana.']];
+$('#stages').innerHTML=ST.map((s,i)=>`<div class="stage" style="${i?'':'border-top:0'}"><div class="tag" style="background:${SC[s[0]]}">${s[0]}</div><div><p>${s[2]}</p><small>${s[0]==='REM'?'Sueño REM':'Sueño no REM'} · ${s[1]} de la noche</small></div></div>`).join('');
+const HY=[['W',10],['N1',5],['N2',25],['N3',40],['N2',15],['REM',10],['N2',30],['N3',30],['N2',15],['REM',20],['N2',40],['N3',15],['N2',10],['REM',25],['N1',5],['N2',45],['REM',30],['N2',40],['REM',35],['W',5]];
+const LV={W:0,REM:1,N1:2,N2:3,N3:4};
+const hy=$('#hypno');
+function drawH(){const w=hy.clientWidth,h=hy.clientHeight;if(!w)return;const L=40,R=6,T=8,B=24,tot=HY.reduce((a,x)=>a+x[1],0);
+ const X=m=>L+(w-L-R)*m/tot,Y=l=>T+(h-T-B)*l/4;let m=0,d='',segs='';
+ HY.forEach(([s,len],i)=>{const x0=X(m),x1=X(m+len),y=Y(LV[s]);d+=(i?'L':'M')+x0.toFixed(1)+' '+y+' L'+x1.toFixed(1)+' '+y+' ';segs+=`<line x1="${x0}" x2="${x1}" y1="${y}" y2="${y}" stroke="${SC[s]}" stroke-width="7" stroke-linecap="round"/>`;m+=len});
+ let ax=Object.keys(LV).map(k=>`<text x="0" y="${Y(LV[k])+4}">${k==='W'?'Desp.':k}</text>`).join('');
+ for(let hr=0;hr<=7;hr+=w<330?2:1)ax+=`<text x="${X(hr*60)}" y="${h-4}" text-anchor="middle">${hr} h</text>`;
+ for(let c=90;c<tot;c+=90)ax+=`<line x1="${X(c)}" x2="${X(c)}" y1="${T}" y2="${h-B}" stroke="var(--line)" stroke-dasharray="3 4"/>`;
+ hy.innerHTML=`<svg role="img" aria-label="Hipnograma de una noche con cinco ciclos">${ax}<path d="${d}" fill="none" stroke="var(--mut)" stroke-width="1.5" opacity=".6"/>${segs}</svg>`}
+const hro=new ResizeObserver(drawH);hro.observe(hy);
+
+// breathing
+let bOn=false,bTimer=null,cyc=0;const bc=$('#bc'),bt=$('#bt');
+const PH=[['Inhala',4,1],['Retén',7,1],['Exhala',8,.55]];
+function step(i){if(!bOn)return;const[t,s,sc]=PH[i];bt.textContent=t+'\n'+s+' s';bc.style.transitionDuration=(i===1?.2:s)+'s';bc.style.transform=`scale(${sc})`;
+ bTimer=setTimeout(()=>{if(i===2){cyc++;$('#bn').textContent=cyc+(cyc===1?' ciclo':' ciclos')}step((i+1)%3)},s*1000)}
+$('#bbtn').onclick=()=>{bOn=!bOn;$('#bbtn').textContent=bOn?'Detener':'Iniciar';clearTimeout(bTimer);if(bOn){cyc=0;$('#bn').textContent='0 ciclos';step(0)}else{bt.textContent='Listo';bc.style.transform='scale(.55)'}};
+bt.style.whiteSpace='pre-line';
+
+// noise via Web Audio
+let ac=null,src=null,cur=null;
+function noise(type){ac=ac||new (window.AudioContext||window.webkitAudioContext)();const n=ac.sampleRate*4,buf=ac.createBuffer(1,n,ac.sampleRate),o=buf.getChannelData(0);
+ let b0=0,b1=0,b2=0,last=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;
+  if(type==='pink'){b0=.99765*b0+w*.099046;b1=.963*b1+w*.2965164;b2=.57*b2+w*1.0526913;o[i]=(b0+b1+b2+w*.1848)*.08}
+  else{last=(last+.02*w)/1.02;o[i]=last*3}}
+ const s=ac.createBufferSource(),g=ac.createGain();s.buffer=buf;s.loop=true;g.gain.value=.5;s.connect(g).connect(ac.destination);s.start();return s}
+$$('.snd button').forEach(b=>b.onclick=()=>{try{if(src){src.stop();src=null}const was=cur===b.dataset.n;$$('.snd button').forEach(x=>{x.setAttribute('aria-pressed','false');x.textContent='Escuchar'});cur=null;
+ if(!was){src=noise(b.dataset.n);cur=b.dataset.n;b.setAttribute('aria-pressed','true');b.textContent='Detener'}}catch(e){toast('El audio no está disponible aquí')}});
+
+// night mode
+$('#nightBtn').onclick=e=>{const on=phone.classList.toggle('night');e.currentTarget.setAttribute('aria-pressed',on);toast(on?'Modo nocturno: sin luz azul':'Modo normal');try{localStorage.setItem(KEY+'-n',on?'1':'')}catch(err){}};
+try{if(localStorage.getItem(KEY+'-n')){phone.classList.add('night');$('#nightBtn').setAttribute('aria-pressed','true')}}catch(e){}
+
+const wf=$('#welcome');
+let seen=false;try{seen=!!localStorage.getItem(KEY+'-seen')}catch(e){}
+if(!seen&&!data.length){wf.hidden=false}
+const closeW=()=>{try{localStorage.setItem(KEY+'-seen','1')}catch(e){}wf.hidden=true;go('inicio')};
+wf.onsubmit=e=>{e.preventDefault();setName($('#wname').value.trim());closeW()};
+$('#wdemo').onclick=()=>{setName($('#wname').value.trim());data=sample();save();closeW()};
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+const start=location.hash.slice(1);go(VIEWS[start]?start:'inicio');
+window.addEventListener('hashchange',()=>{const k=location.hash.slice(1);if(VIEWS[k])go(k)});
+}
+</script>
+</body></html>

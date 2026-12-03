@@ -1,0 +1,19 @@
+{
+  "name": "sereno",
+  "version": "1.0.0",
+  "description": "Sereno: app para el control del sueño tomando en cuenta la sensación y la percepción",
+  "private": true,
+  "scripts": {
+    "serve": "npx --yes http-server . -p 8080 -c-1",
+    "android:sync": "npx cap sync android",
+    "android:open": "npx cap open android",
+    "android:apk": "npx cap sync android && cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/core": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.0.0"
+  }
+}
