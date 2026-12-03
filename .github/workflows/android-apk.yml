@@ -1,8 +1,9 @@
-# Genera el APK de Android automáticamente en cada push a main.
+# Genera el APK de Android en cada push a main y lo publica en "Releases".
 name: Android APK
 on:
   push: { branches: [main] }
   workflow_dispatch:
+permissions: { contents: write }
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -16,7 +17,13 @@ jobs:
       - run: npm ci
       - run: npx cap sync android
       - run: chmod +x android/gradlew && cd android && ./gradlew assembleDebug
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk Sereno.apk
       - uses: actions/upload-artifact@v4
+        with: { name: sereno-apk, path: Sereno.apk }
+      - uses: softprops/action-gh-release@v2
         with:
-          name: sereno-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          tag_name: apk-latest
+          name: Sereno para Android
+          make_latest: true
+          body: Descarga **Sereno.apk** desde tu celular Android e instálalo (permite instalar apps de origen desconocido).
+          files: Sereno.apk
