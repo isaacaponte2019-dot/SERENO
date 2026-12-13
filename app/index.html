@@ -1,11 +1,13 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Sereno</title>
+<html lang="qu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sereno Kichwa</title>
 <meta name="description" content="Sereno: controla tu sueño tomando en cuenta tu sensación y percepción.">
+<meta name="claude:search" content="Aplicación de control del sueño Sereno adaptada al kichwa con opción en español: registrar noches, ver progreso, aprender sobre el sueño, relajarse y configurar un horario. Interfaz nocturna con detalle de tejido andino. Datos solo en el dispositivo.">
 <meta name="theme-color" content="#0f1533">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Sereno Kichwa">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -126,14 +128,24 @@ nav button[aria-current=page] svg{transform:translateY(-1px)}
 .moon{width:96px;height:96px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff7dc,#e9d9a8 60%,#b9a674);box-shadow:-22px -6px 0 0 var(--bg) inset;margin-bottom:12px}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.lgb{width:auto;border-radius:99px;padding:0 14px;font-size:14px;font-weight:800;min-height:44px}
+.tejido{height:8px;margin:0 16px 6px;border-radius:4px;background:repeating-linear-gradient(90deg,#e0457b 0 14px,#f2b134 14px 28px,#3fb6a8 28px 42px,#eef1ff 42px 48px)}
+.provq{margin:0 16px 8px;font-size:13px;color:var(--warn);border:1px solid var(--warn);border-radius:12px;padding:6px 10px}
+.provq[hidden]{display:none}
 </style></head><body>
 <div class="wrap">
 <div class="phone" id="phone">
   <div class="top"><div><h1 id="ttl">Hola</h1><p id="sub">Así dormiste anoche</p></div>
-  <button class="ib" id="nightBtn" aria-pressed="false" aria-label="Modo nocturno"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button></div>
+  <div style="display:flex;gap:8px;align-items:center"><button class="ib lgb" id="langBtn" type="button">Español</button><button class="ib" id="nightBtn" aria-pressed="false" aria-label="Modo nocturno"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button></div></div>
+ <div class="tejido" aria-hidden="true"></div>
+ <p class="provq noq" id="provq"><span lang="qu">Kichwa shimika manarak chaskishkachu.</span> Traducción provisional, sin validar por un hablante nativo.</p>
  <main id="main">
   <section class="view on" id="v-inicio"></section>
   <section class="view" id="v-registrar">
+   <div class="card" id="horario"><h2>Mi horario para dormir</h2>
+    <div class="row2"><div><label class="l" for="hb">Hora de dormir</label><input type="time" id="hb"></div><div><label class="l" for="hw">Hora de despertar</label><input type="time" id="hw"></div></div>
+    <p class="mut" style="margin:8px 0 0">El horario se usa para llenar las horas al registrar. La app no envía alarmas ni notificaciones.</p>
+    <button class="ghost" type="button" id="hsave" style="margin-top:10px">Guardar horario</button></div>
    <form id="f" class="card" novalidate>
     <h2>Registrar mi noche</h2>
     <label class="l" for="fd">Noche del</label><input type="date" id="fd">
@@ -202,7 +214,7 @@ nav button[aria-current=page] svg{transform:translateY(-1px)}
 <script>
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const KEY='sereno-v1', phone=$('#phone');
+const KEY='sereno-kichwa-v1', phone=$('#phone');
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
 const sample=()=>[[7,'23:50','07:02',1,0,20,3,3],[6,'22:45','07:05',0,0,19,5,1],[5,'00:40','06:35',2,1,23,1,4],[4,'23:00','07:00',0,0,18,4,2],[3,'00:10','06:40',1,2,22,2,4],[2,'22:30','07:05',0,0,19,5,2],[1,'23:40','06:50',1,1,21,3,3]]
@@ -281,7 +293,7 @@ function ajustes(){return `<div class="card"><h2>Ajustes</h2>
  <label class="l" for="sname">Tu nombre</label><div style="display:flex;gap:8px"><input class="txt" id="sname" maxlength="24" value="${esc(name())}"><button class="ghost" id="sbname">Guardar</button></div>
  <label class="l">Tus datos</label><p class="mut" style="margin:0">Se guardan solo en este dispositivo. Exporta una copia para pasarlos a otro.</p>
  <div class="btns"><button class="ghost" id="sexp">Exportar</button><label class="ghost" style="display:inline-grid;place-items:center;cursor:pointer">Importar<input type="file" id="simp" accept="application/json,.json" hidden></label><button class="ghost" id="reset">Cargar ejemplo</button><button class="ghost bad" id="swipe">Borrar todo</button></div>
- <p class="mut" style="margin:14px 0 0">Sereno no reemplaza la consulta médica. <a href="../index.html" style="color:var(--acc)">Visitar el sitio web</a></p></div>`}
+ <p class="mut" style="margin:14px 0 0">Sereno no reemplaza la consulta médica. <a href="../" style="color:var(--acc)">Visitar el sitio web</a></p></div>`}
 const VIEWS={inicio:['Hola','Así dormiste anoche'],registrar:['Registrar','Toma menos de 30 segundos'],aprender:['Aprender','Tu cerebro mientras duermes'],stats:['Progreso','Últimos 7 días'],relax:['Relajarse','Prepárate para dormir']};
 
 function go(k){
@@ -377,4 +389,132 @@ const start=location.hash.slice(1);go(VIEWS[start]?start:'inicio');
 window.addEventListener('hashchange',()=>{const k=location.hash.slice(1);if(VIEWS[k])go(k)});
 }
 </script>
+<script>
+/* ===== Capa Sereno Kichwa: toda la interfaz en kichwa (traducción PROVISIONAL) + opción en español + horario ===== */
+{
+// Diccionario PROVISIONAL español → kichwa (sin validar por un hablante nativo).
+const QU={
+'Inicio':'Kallari','Registrar':'Killkay','Aprender':'Yachay','Progreso':'Ñawpaman','Relajarse':'Samay',
+'Hola':'Imanalla','Así dormiste anoche':'Kayna tuta kashnami puñurkanki','Toma menos de 30 segundos':'30 sikunduta mana chayanchu',
+'Tu cerebro mientras duermes':'Puñukpi kanpak ñutku','Últimos 7 días':'Kanchis punlla','Prepárate para dormir':'Puñunkapak alistari',
+'Aún no hay noches':'Manarak tutakuna tiyanchu','Cuéntale a Sereno cómo dormiste anoche: toma menos de 30 segundos.':'Kayna tuta imashina puñurkankita Serenoman willay: 30 sikunduta mana chayanchu.',
+'Registrar mi noche':'Ñuka tutata killkay','Noche del':'Tuta','Me acosté':'Puñurkani','Me desperté':'Rikcharirkani','Total':'Tukuy',
+'Ambiente sensorial':'Muyundi','Lo que tus sentidos recibieron al dormir':'Puñukpi kanpak sintikuna chaskishka',
+'Luz en el cuarto':'Wasipi akchi','Oscuro':'Tutayak','Tenue':'Ashalla akchi','Con luz':'Akchiwan',
+'Ruido':'Kapariy','Silencio':'Upalla','Algo':'Ashalla','Mucho':'Achka','Algo de ruido':'Ashalla kapariy','Mucho ruido':'Achka kapariy',
+'Temperatura:':'Rupay:','Percepción':'Rikuy','Cómo lo sentiste tú, no el reloj':'Kikin imashina sintirkanki, mana pachakatik',
+'Al despertar me sentí':'Rikcharishpa kashna karkani','Agotado':'Ancha shaykushka','Cansado':'Shaykushka','Normal':'Chawpilla','Bien':'Alli','Renovado':'Mushuk shina',
+'Estrés antes de dormir':'Puñunkapak ñawpa llakiy','1 = tranquilo, 5 = muy estresado':'1 = kasilla, 5 = ancha llakishka',
+'Guardar noche':'Tutata wakaychina','Guardar':'Wakaychina',
+'Ondas cerebrales':'Ñutkupak antawakuna','Tu cerebro cambia de ritmo al pasar de la vigilia al sueño profundo. Mientras más lenta la onda, más profundo el descanso.':'Rikcharishka kashkamanta ukulla puñuyman rikpi, kanpak ñutkuka shuk shinaman tikran. Antawa ashtawan alli-allilla kakpika, samayka ashtawan ukullami.',
+'Vigilia activa: pensar, resolver, estar alerta. Mucha beta al acostarte se siente como "mente acelerada".':'Rikcharishka: yuyarina, allichina, rikukuna. Puñunkapak achka beta tiyakpika, yuyayka utka purin.',
+'Relajación con ojos cerrados. Es la puerta de entrada al sueño.':'Ñawikunata wichkashpa samay. Puñuyman yaykuna punkumi.',
+'Somnolencia de la fase N1 y parte del REM. Aparecen imágenes sueltas y sacudidas.':'N1 pachapi, REM pachapipash puñunayan. Shuk-shuk rikchaykuna, kuyurikunapash rikurin.',
+'Sueño profundo (N3): reparación del cuerpo, hormona del crecimiento y defensas.':'Ukulla puñuy (N3): ukkuta allichin, wiñarinkapak, harkarinkapakpash yanapan.',
+'Una noche típica: ciclos de 90 min':'Shuk tuta: 90 uchilla pachapak muyukuna','Hipnograma de 7 h 30 min. Repites 4 a 6 ciclos; el sueño profundo domina al inicio y el REM al final.':'7 h 30 min puñuy. 4 manta 6 muyukama kutin kutin; kallaripika ukulla puñuy, tukuripika REM.',
+'Fases del sueño':'Puñuypak pachakuna',
+'Transición de alfa a theta. Sueño ligero, fácil de despertar; pueden aparecer sacudidas al "caer".':'Alfamanta thetaman yallin. Pankalla puñuy, utkalla rikcharinchik; "urmakuk" shina kuyurinchik.',
+'Sueño no REM · ≈5 % de la noche':'Mana REM puñuy · tutamanta ≈5 %',
+'Husos de sueño y complejos K. Bajan la temperatura y el pulso; se consolida la memoria de habilidades.':'Puñuypak antawakuna. Rupaypash, shunku waktaypash uriyan; yachaykunata yuyaypi wakaychin.',
+'Sueño no REM · ≈45–55 % de la noche':'Mana REM puñuy · tutamanta ≈45–55 %',
+'Ondas delta. Sueño profundo y reparador, más largo al inicio de la noche. Despertar aquí causa aturdimiento.':'Delta antawakuna. Ukulla, allichik puñuy, tuta kallaripi ashtawan unay. Kaypi rikcharishpaka muspashka shinami kanchik.',
+'Sueño no REM · ≈15–25 % de la noche':'Mana REM puñuy · tutamanta ≈15–25 %',
+'Actividad rápida parecida a la vigilia, ojos en movimiento y músculos relajados. Sueños vívidos y memoria emocional; crece hacia la mañana.':'Rikcharishka shina utka kawsay, ñawikuna kuyurin, aychakuna samarin. Muskuykuna, shunkupak yuyaypash; tutamanta ashtawan wiñan.',
+'Sueño REM · ≈20–25 % de la noche':'REM puñuy · tutamanta ≈20–25 %',
+'Sensación y percepción al dormir':'Puñukpi sintiy, rikuypash',
+'El tálamo filtra los estímulos: dormido, tu umbral sensorial sube, pero un ruido brusco aún puede sacarte de N3 o de REM.':'Ñutkuka chaskishkata akllan: puñukpika ashtawan mana uyanchik, shinapash shuk sinchi kapariyka N3 manta, REM mantapash rikcharichinmi.',
+'La luz azul de pantallas frena la melatonina, la hormona que le dice a tu cuerpo que es de noche.':'Pantallakunapak ankas akchika melatoninata harkan; chayka tutamari ukkuman willan.',
+'El cuerpo necesita bajar su temperatura para dormirse: un cuarto fresco, de unos 18 a 20 °C, ayuda.':'Puñunkapakka ukkupak rupayka uriyanami kan: 18 manta 20 °C chiri ukuka yanapanmi.',
+'La percepción engaña: tras un despertar en fase N3 te sientes peor aunque hayas dormido lo mismo (inercia del sueño).':'Rikuyka llullanmi: N3 pachapi rikcharishpaka, chay pachallata puñushpapash, ashtawan shaykushka sintirinki.',
+'Respiración 4-7-8':'Samay 4-7-8','Inhala 4 s, retén 7 s, exhala 8 s. Baja el ritmo cardiaco y la actividad beta.':'4 s samayta aysay, 7 s charipay, 8 s kachariy. Shunkupak waktayta, beta antawatapash uriyachin.',
+'Listo':'Alistashka','Iniciar':'Kallarina','Detener':'Shayachina','Inhala':'Aysay','Retén':'Charipay','Exhala':'Kachariy',
+'Sonidos para enmascarar ruido':'Kapariyta pakankapak uyarikuna','Un sonido continuo hace menos notorios los ruidos bruscos.':'Mana tukurik uyarika sinchi kapariykunata ashalla uyarichin.',
+'Ruido rosa':'Puka-yurak uyari','Suave y parejo, como viento':'Llampu, wayra shina','Ruido marrón':'Paku uyari','Grave, como lluvia lejana':'Ukumanta, karu tamya shina','Escuchar':'Uyana',
+'Rutina de 30 min antes de dormir':'Puñunkapak 30 uchilla pacha ñawpa ruranakuna',
+'Atenúa las luces y activa el modo nocturno':'Akchikunata uriyachiy, tuta shinata hapichiy','Deja el celular fuera de la cama':'Celularta puñunamanta karuman sakiy',
+'Ducha tibia: luego tu temperatura baja':'Kunuk yakuwan armakuy: chaymanta rupayka uriyan','Haz 4 ciclos de respiración 4-7-8':'4 muyu samay 4-7-8 ruray','Cuarto oscuro, fresco y en silencio':'Tutayak, chiri, upalla uku',
+'Bienvenido a Sereno':'Sereno ukuman alli shamushka','Registra tus noches, entiende tu sueño y descubre cómo la luz, el ruido y la temperatura cambian tu descanso. Tu meta: 8 horas.':'Kanpak tutakunata killkay, puñuyta hamutay, akchi, kapariy, rupaypash samayta imashina tikrachitata rikuy. Kanpak paktana: 8 pacha.',
+'¿Cómo te llamas?':'¿Ima shutitak kanki?','Tu nombre':'Kanpak shuti','Empezar':'Kallarina','Explorar con una semana de ejemplo':'Shuk hunkay rikuchikwan rikuna',
+'¡Meta cumplida!':'¡Paktashkanki!','Casi llegas a tu meta':'Paktanaman ñallami chayanki','Sueño insuficiente':'Mana paktashka puñuy',
+'Hoy tu memoria y tu ánimo estarán en su mejor nivel.':'Kunan punlla yuyaypash shunkupash ashtawan allimi kanka.',
+'Tu cerebro completó sus ciclos de reparación: tendrás más energía y paciencia.':'Kanpak ñutkuka allichik muyukunata paktachirkami: ashtawan sinchi, ashtawan pakiyllami kanki.',
+'Tu atención y tus reflejos rinden más hoy. ¡Sigue así!':'Kunan punlla ashtawan alli rikunki, utkalla kuyurinki. ¡Kashnalla katiy!',
+'Había luz en tu cuarto: la luz frena la melatonina. Prueba cortinas opacas o un antifaz.':'Ukupi akchi tiyarka: akchika melatoninata harkan. Tutayak pachakunata, ñawi pakanatapash churay.',
+'Hubo ruido: activa ruido rosa en Relajarse o usa tapones.':'Kapariy tiyarka: Samay ukupi puka-yurak uyarita hapichiy, mana kashpaka rinri wichkanakunata churay.',
+'Te acostaste con estrés alto: haz 4 ciclos de respiración 4-7-8 antes de apagar la luz.':'Achka llakiywan puñurkanki: akchita wañuchinkapak ñawpa 4 muyu samay 4-7-8 ruray.',
+'Tu ambiente fue ideal: oscuro, silencioso y fresco. Repítelo esta noche.':'Muyundika alli karka: tutayak, upalla, chiri. Kunan tutapash kashnallata ruray.',
+'Sin racha activa: una noche de 8 h la inicia.':'Manarak katiy tiyanchu: 8 h puñushka tuta kallarichin.',
+'Tu semana':'Kanpak hunkay','Tu ambiente anoche':'Kayna tuta muyundi',
+'Aún no hay datos':'Manarak willaykuna tiyanchu','Registra tu primera noche y aquí verás tu progreso.':'Ñawpak tutata killkay, kaypimi ñawpaman rishkata rikunki.',
+'promedio':'chawpi','noches con 8 h':'8 h tutakuna','deuda de sueño':'mana puñushka','Horas por noche':'Tutapi pachakuna','La línea punteada es tu meta de 8 h.':'Pitishka siriki 8 h paktanami.',
+'Ambiente y sueño':'Muyundi, puñuypash','Horas promedio según lo que percibieron tus sentidos':'Sintikuna chaskishkapi chawpi pachakuna',
+'Cuarto oscuro':'Tutayak uku','Con algo de luz':'Ashalla akchiwan','En silencio':'Upallapi','Con ruido':'Kapariywan',
+'Sensación al despertar con 8 h o más':'8 h yalli puñushpa rikcharishka sintiy','Sensación al despertar con menos de 8 h':'8 h mana chayashpa rikcharishka sintiy','sin datos':'mana willay',
+'Registros':'Killkakuna','Ajustes':'Allichina','Tus datos':'Kanpak willaykuna','Se guardan solo en este dispositivo. Exporta una copia para pasarlos a otro.':'Kay antapi shinalla wakaychin. Shuk antaman apankapak shuk kutichikta llukchiy.',
+'Exportar':'Llukchina','Importar':'Yaykuchina','Cargar ejemplo':'Rikuchikta churana','Borrar todo':'Tukuyta pichana',
+'Sereno no reemplaza la consulta médica.':'Sereno mana hampikta rikunata rantinchu.','Visitar el sitio web':'Kallari pankata rikuna',
+'Noche guardada':'Tuta wakaychishka','Registro borrado':'Killka pichashka','Semana de ejemplo cargada':'Rikuchik hunkay churashka','Nombre guardado':'Shuti wakaychishka',
+'Modo nocturno: sin luz azul':'Tuta shina: mana ankas akchi','Modo normal':'Punlla shina','Datos borrados':'Willaykuna pichashka','Toca otra vez para confirmar':'Kutin llapiy, ari ninkapak',
+'El archivo no es válido':'Kay killkaka mana allichu','El audio no está disponible aquí':'Kaypika uyarika mana tiyanchu',
+'Mi horario para dormir':'Puñuna pacha','Hora de dormir':'Puñuna pacha','Hora de despertar':'Rikcharina pacha','Guardar horario':'Pachata wakaychina','Horario guardado':'Pacha wakaychishka',
+'El horario se usa para llenar las horas al registrar. La app no envía alarmas ni notificaciones.':'Kay pachaka killkakpi pachakunata huntachin. App mana alarmakunata, willaykunatapash kachanchu.',
+'Desp.':'Rikch.',
+'Dom':'Int','Lun':'Kil','Mar':'Awk','Mié':'Wil','Jue':'Chs','Vie':'Kuy','Sáb':'Kyl'
+};
+const DIAQ={'Dom':'Int','Lun':'Kil','Mar':'Awk','Mié':'Wil','Jue':'Chs','Vie':'Kuy','Sáb':'Kyl'};
+const RX=[
+[/^Hola, (.+)$/,(m,n)=>'Imanalla, '+n],
+[/^meta (\d+) h$/,(m,n)=>'paktana '+n+' h'],
+[/^(\d\d:\d\d) a (\d\d:\d\d)$/,(m,a,b)=>a+' – '+b],
+[/^Dormiste (.+?)\. Te faltaron (.+?): tu concentración puede bajar por la tarde\.$/,(m,a,b)=>a+' puñurkanki. '+b+' pishirka: chishipika ashalla rikuyta ushanki.'],
+[/^Solo dormiste (.+?)\. Te faltaron (.+?)\. Con menos de 7 h bajan tu atención, tu memoria y tu control emocional\.$/,(m,a,b)=>a+' shinalla puñurkanki. '+b+' pishirka. 7 h mana chayashpaka rikuy, yuyay, shunkupash uriyan.'],
+[/^Dormiste (.+?)\. (.+)$/,(m,a,b)=>a+' puñurkanki. '+(QU[b]||b)],
+[/^A (\d+) °C tu cuerpo no logra enfriarse: intenta bajar a 18–20 °C\.$/,(m,t)=>t+' °C rupaypi ukkuka mana chiriyanchu: 18–20 °C kama uriyachiy.'],
+[/^A (\d+) °C hace frío: una manta extra evita microdespertares\.$/,(m,t)=>t+' °C chiri tiyan: shuk kawitu katana ashtawan yanapan.'],
+[/^Para llegar a 8 h mañana, acuéstate a las (\d\d:\d\d)\.$/,(m,h)=>'Kaya 8 h paktankapak, '+h+' pachapi puñuy.'],
+[/^Racha: (\d+) noches seguidas con 8 h o más\.$/,(m,n)=>'Katiy: '+n+' tuta katishpa 8 h yalli.'],
+[/^Racha: 1 noche con 8 h o más\.$/,()=>'Katiy: 1 tuta 8 h yalli.'],
+[/^Te sentiste: (.+)$/,(m,s)=>'Sintirkanki: '+(QU[s]||s)],
+[/^(\d+) de (\d+)$/,(m,a,b)=>a+' / '+b],
+[/^(\d+) ciclos?$/,(m,n)=>n+' muyu'],
+[/^(\d+) noches importadas$/,(m,n)=>n+' tuta yaykuchishka'],
+[/^· (Dom|Lun|Mar|Mié|Jue|Vie|Sáb) (.+)$/,(m,d,r)=>'· '+DIAQ[d]+' '+r],
+[/^Imanalla, (.+)$/,null]
+];
+
+const orig=new WeakMap(),oattr=new WeakMap();let busy=false;
+function tr(s){const t=s.trim();if(!t)return null;if(QU[t])return s.replace(t,QU[t]);for(const[r,f]of RX){if(f&&r.test(t))return s.replace(t,t.replace(r,f))}return null}
+function applyLang(root,lang){busy=true;
+ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;
+ while(n=w.nextNode()){const p=n.parentElement;if(!p||p.closest('script,style,.noq'))continue;
+  if(!orig.has(n))orig.set(n,n.nodeValue);const base=orig.get(n);
+  n.nodeValue=lang==='qu'?(tr(base)??base):base}
+ root.querySelectorAll('[placeholder],[aria-label],[alt]').forEach(e=>{if(e.closest('.noq'))return;let o=oattr.get(e);if(!o){o={};['placeholder','aria-label','alt'].forEach(a=>{if(e.hasAttribute(a))o[a]=e.getAttribute(a)});oattr.set(e,o)}
+  for(const a in o){const q=lang==='qu'?(tr(o[a])??o[a]):o[a];if(e.getAttribute(a)!==q)e.setAttribute(a,q)}});
+ document.documentElement.lang=lang==='qu'?'qu':'es';busy=false}
+
+const K='sereno-kichwa-v1';
+const get=(k,d)=>{try{return localStorage.getItem(K+'-'+k)??d}catch(e){return d}};
+const set=(k,v)=>{try{localStorage.setItem(K+'-'+k,v)}catch(e){}};
+let lang=get('lang','qu');
+const phone=document.getElementById('phone');
+function apply(){applyLang(phone,lang);
+ const b=document.getElementById('langBtn');b.textContent=lang==='qu'?'Español':'Kichwa';b.setAttribute('aria-label',lang==='qu'?'Cambiar a español':'Kichwaman tikray');
+ document.getElementById('provq').hidden=lang!=='qu';mo.takeRecords()}
+const mo=new MutationObserver(m=>{if(busy)return;
+ for(const r of m)if(r.type==='characterData'&&orig.has(r.target)&&r.target.nodeValue!==orig.get(r.target)&&r.target.nodeValue!==tr(orig.get(r.target)))orig.set(r.target,r.target.nodeValue);
+ requestAnimationFrame(apply)});
+mo.observe(phone,{childList:true,subtree:true,characterData:true});
+document.getElementById('langBtn').onclick=()=>{lang=lang==='qu'?'es':'qu';set('lang',lang);apply()};
+const hb=document.getElementById('hb'),hw=document.getElementById('hw');
+hb.value=get('bed','21:30');hw.value=get('wake','05:30');
+const fill=()=>{const fb=document.getElementById('fb'),fw=document.getElementById('fw');fb.value=hb.value;fw.value=hw.value;fb.dispatchEvent(new Event('input'))};
+fill();
+document.getElementById('hsave').onclick=()=>{set('bed',hb.value);set('wake',hw.value);fill();
+ const x=document.getElementById('toast');x.textContent='Horario guardado';x.classList.add('on');setTimeout(()=>x.classList.remove('on'),2400)};
+apply();
+}
+</script>
+
+<script>if('serviceWorker' in navigator&&location.protocol!=='file:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}</script>
 </body></html>

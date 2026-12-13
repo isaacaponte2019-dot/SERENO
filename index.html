@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sereno, control del sueño</title>
+<html lang="qu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sereno Kichwa: puñuyta kamana</title>
+<meta name="claude:search" content="Página principal de Sereno Kichwa, una app de control del sueño con interfaz en kichwa y opción en español. Presenta funciones, mensajes de colores, ondas cerebrales e instrucciones para instalar la app en el celular.">
 <meta name="description" content="Sereno es una app para controlar tu sueño tomando en cuenta tu sensación y percepción: luz, ruido, temperatura, estrés y cómo te sientes al despertar.">
 <meta name="theme-color" content="#0f1533">
 <link rel="icon" href="app/icons/icon-192.png">
@@ -85,8 +86,9 @@ footer .in{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 <header><div class="in">
  <a class="logo" href="#"><img src="app/icons/icon-192.png" alt="">Sereno</a>
  <nav aria-label="Secciones"><a href="#funciones">Funciones</a><a href="#colores">Mensajes</a><a href="#aprende">Aprende</a><a href="#instalar">Instalar</a></nav>
- <a class="btn p" href="app/index.html">Abrir la app</a>
+ <span style="display:flex;gap:8px;align-items:center"><button class="btn" id="langBtn" type="button" style="cursor:pointer;font:inherit;font-weight:800">Español</button><a class="btn p" href="app/index.html">Abrir la app</a></span>
 </div></header>
+<p class="provq noq" id="provq" style="margin:0;padding:8px 16px;text-align:center;font-size:14px;color:#ffa24c;background:#2a1f1a;border-bottom:1px solid #ffa24c"><span lang="qu">Kichwa shimika manarak chaskishkachu.</span> Traducción provisional, sin validar por un hablante nativo.</p>
 
 <div class="hero">
  <svg class="sky" id="sky" aria-hidden="true" preserveAspectRatio="xMidYMid slice" viewBox="0 0 1200 600"></svg>
@@ -174,6 +176,68 @@ sky.innerHTML=out;
 const W=[['Beta','13–30 Hz',14,5,'Despierto y alerta: pensar, resolver.','#9fb4ff'],['Alfa','8–12 Hz',7,9,'Relajado con los ojos cerrados: la puerta al sueño.','#7fd6e8'],['Theta','4–7 Hz',3.5,12,'Somnolencia de N1 y parte del REM.','#5fd4b8'],['Delta','0,5–4 Hz',1.5,16,'Sueño profundo N3: el cuerpo se repara.','#c9a7ff']];
 const wp=(c,a)=>{let p='';for(let x=0;x<=300;x+=2)p+=(x?'L':'M')+x+' '+(20-a*Math.sin(x/300*c*2*Math.PI)).toFixed(1);return p};
 document.getElementById('waves').innerHTML=W.map(w=>`<div class="wv"><div><b style="color:${w[5]}">${w[0]}</b><small>${w[1]}</small></div><svg viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true"><path d="${wp(w[2],w[3])}" fill="none" stroke="${w[5]}" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg><p>${w[4]}</p></div>`).join('');
+}
+</script>
+<script>
+/* ===== Página principal en kichwa (traducción PROVISIONAL) con opción en español ===== */
+{
+// Diccionario PROVISIONAL español → kichwa para la página principal (sin validar por un hablante nativo).
+const QU={
+'Sereno':'Sereno Kichwa','Funciones':'Ruraykuna','Mensajes':'Willaykuna','Aprende':'Yachay','Instalar':'Churana','Abrir la app':'App-ta paskana',
+'Duerme mejor sintiendo lo que pasa a tu alrededor':'Muyundipi imalla tiyakta sintishpa, ashtawan alli puñuy',
+'Sereno registra tus horas de sueño junto con la luz, el ruido, la temperatura y cómo te sentiste al despertar. Así descubres qué te hace descansar de verdad.':'Sereno kanpak puñuy pachakunata killkan, akchita, kapariyta, rupayta, rikcharishpa imashina sintirkankitapash. Kashnami ima samachikta rikunki.',
+'Instalar en el celular':'Celularpi churana',
+'¡Meta cumplida! Hoy tu memoria y tu ánimo estarán en su mejor nivel.':'¡Paktashkanki! Kunan punlla yuyaypash shunkupash ashtawan allimi kanka.',
+'Todo lo que necesitas para cuidar tu sueño':'Puñuyta kamankapak tukuy minishtirishka',
+'Cinco pantallas, un menú inferior y nunca más de tres toques para llegar a lo que buscas.':'Pichka pantalla, uray menú; maskashkaman chayankapakka kimsa llapiylla.',
+'Registro en 30 segundos':'30 sikundupi killkay','Hora de acostarte y de despertar. El total cambia de color mientras lo eliges.':'Puñuna, rikcharina pacha. Akllakpika tukuy pachaka shuk tullpuman tikran.',
+'Ambiente sensorial':'Muyundi','Luz, ruido y temperatura del cuarto: los estímulos que tus sentidos reciben mientras duermes.':'Ukupak akchi, kapariy, rupaypash: puñukpi kanpak sintikuna chaskishka.',
+'Tu percepción':'Kanpak rikuy','Cómo te sentiste al despertar y tu estrés antes de dormir, porque el reloj no lo dice todo.':'Rikcharishpa imashina sintirkanki, puñunkapak ñawpa llakiypash; pachakatikka mana tukuyta willanchu.',
+'Progreso y deuda de sueño':'Ñawpaman, mana puñushkapash','Barras con tu meta de 8 h, promedio semanal y cuánto sueño te falta recuperar.':'8 h paktanawan barrakuna, hunkaypak chawpi, mashna puñuy pishikta.',
+'Aprende sobre tu cerebro':'Kanpak ñutkumanta yachay','Ondas beta, alfa, theta y delta, sueño REM y no REM, y los ciclos de 90 minutos.':'Beta, alfa, theta, delta antawakuna, REM, mana REM puñuy, 90 uchilla pachapak muyukunapash.',
+'Relajación y modo nocturno':'Samay, tuta shinapash','Respiración 4-7-8 guiada, ruido rosa y marrón, y una pantalla ámbar sin luz azul.':'4-7-8 samay, puka-yurak, paku uyarikuna, mana ankas akchiyuk pantallapash.',
+'Tus horas te hablan con colores':'Kanpak pachakuna tullpukunawan rimanakun',
+'Si duermes 8 horas o más, Sereno te felicita y te dice qué ganas. Si duermes menos, las horas se vuelven naranja o rojo para que lo notes antes de leer una sola palabra.':'8 pacha yalli puñukpika, Sereno kushichin, ima chaskikta willanpash. Ashalla puñukpika, pachakuna killu-pukaman, pukaman tikran; shuk shimita manarak killkakatishpa rikunkapak.',
+'¡Meta cumplida!':'¡Paktashkanki!','Hoy tu memoria y tu ánimo estarán en su mejor nivel.':'Kunan punlla yuyaypash shunkupash ashtawan allimi kanka.',
+'Casi llegas a tu meta':'Paktanaman ñallami chayanki','Te faltaron 36 min: tu concentración puede bajar por la tarde.':'36 min pishirka: chishipika ashalla rikuyta ushanki.',
+'Sueño insuficiente':'Mana paktashka puñuy','Te faltaron 2 h 05 min. Bajan tu atención, tu memoria y tu control emocional.':'2 h 05 min pishirka. Rikuy, yuyay, shunkupash uriyan.',
+'Qué hace tu cerebro mientras duermes':'Puñukpi kanpak ñutku imata ruran',
+'Mientras más lenta la onda cerebral, más profundo el descanso. Cada noche repites de 4 a 6 ciclos de unos 90 minutos.':'Ñutkupak antawa ashtawan alli-allilla kakpika, samayka ashtawan ukullami. Tukuy tuta 4 manta 6 kama 90 uchilla pachapak muyukunata kutinki.',
+'Despierto y alerta: pensar, resolver.':'Rikcharishka: yuyarina, allichina.','Relajado con los ojos cerrados: la puerta al sueño.':'Ñawikunata wichkashpa samay: puñuyman punku.',
+'Somnolencia de N1 y parte del REM.':'N1, REM pachapipash puñunayan.','Sueño profundo N3: el cuerpo se repara.':'Ukulla puñuy N3: ukkuka allirin.',
+'Transición, de alfa a theta. Sueño ligero.':'Alfamanta thetaman yallin. Pankalla puñuy.','Husos de sueño. Bajan pulso y temperatura.':'Puñuypak antawakuna. Shunku waktay, rupaypash uriyan.',
+'Ondas delta. Sueño profundo y reparador.':'Delta antawakuna. Ukulla, allichik puñuy.','Sueños vívidos y memoria emocional.':'Muskuykuna, shunkupak yuyaypash.',
+'Un ciclo de 90 minutos':'90 uchilla pachapak shuk muyu',
+'El sueño profundo domina al inicio de la noche y el REM se alarga hacia la mañana. Por eso dormir poco te quita sobre todo REM.':'Tuta kallaripika ukulla puñuy, tutamantaman REM ashtawan unayan. Chaymanta ashalla puñushpaka REM-tami ashtawan chinkachinki.',
+'Instálala en tu celular':'Celularpi churay',
+'Sereno funciona en el navegador y también se instala como app, con su ícono y sin conexión. Tus datos se quedan en tu teléfono.':'Sereno navegadorpi llankan, app shinapash churarin, rikuchikwan, mana internetwanpash. Kanpak willaykunaka celularpi sakirin.',
+'Android':'Android','Abre la app en Chrome.':'Chromepi app-ta paskay.','Toca el menú ⋮ y luego':'⋮ menúta llapiy, chaymanta',
+'Instalar app':'App-ta churana','o':'mana kashpaka','Agregar a la pantalla principal':'Kallari pantallaman yapana','.':'.',
+'También puedes instalar el archivo APK si te lo compartieron.':'APK killkata kushka kakpika, chaytapash churanki.',
+'iPhone':'iPhone','Abre la app en Safari.':'Safaripi app-ta paskay.','Toca el botón':'Kay butunta llapiy','Compartir':'Karana','Elige':'Akllay','Agregar a pantalla de inicio':'Kallari pantallaman yapana',
+'Computadora':'Antanikiak','Abre la app en Chrome o Edge.':'Chromepi mana kashpaka Edgepi app-ta paskay.','Toca el ícono de instalar en la barra de direcciones.':'Pushana barrapi churana rikuchikta llapiy.','O úsala directamente en el navegador.':'Mana kashpaka navegadorpilla llankachiy.',
+'Esta noche, empieza a escuchar tu sueño':'Kunan tuta, kanpak puñuyta uyankapak kallariy',
+'Registra tu primera noche en menos de 30 segundos y mañana verás tus horas en color.':'30 sikunduta mana chayashpa ñawpak tutata killkay, kaya punllaka pachakunata tullpukunawan rikunki.',
+'Sereno · Proyecto universitario: control del sueño tomando en cuenta la sensación y la percepción.':'Sereno Kichwa · Hatun yachana wasipak llankay: sintiyta, rikuytapash yuyashpa puñuyta kamana.',
+'Sereno no reemplaza la consulta médica.':'Sereno mana hampikta rikunata rantinchu.',
+'Secciones':'Rakikuna','de 8 h meta · 22:45 a 06:57':'8 h paktanamanta · 22:45 – 06:57'
+};
+const RX=[];
+const orig=new WeakMap(),oattr=new WeakMap();let busy=false;
+function tr(s){const t=s.trim();if(!t)return null;if(QU[t])return s.replace(t,QU[t]);for(const[r,f]of RX){if(f&&r.test(t))return s.replace(t,t.replace(r,f))}return null}
+function applyLang(root,lang){busy=true;
+ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;
+ while(n=w.nextNode()){const p=n.parentElement;if(!p||p.closest('script,style,.noq'))continue;
+  if(!orig.has(n))orig.set(n,n.nodeValue);const base=orig.get(n);
+  n.nodeValue=lang==='qu'?(tr(base)??base):base}
+ root.querySelectorAll('[placeholder],[aria-label],[alt]').forEach(e=>{if(e.closest('.noq'))return;let o=oattr.get(e);if(!o){o={};['placeholder','aria-label','alt'].forEach(a=>{if(e.hasAttribute(a))o[a]=e.getAttribute(a)});oattr.set(e,o)}
+  for(const a in o){const q=lang==='qu'?(tr(o[a])??o[a]):o[a];if(e.getAttribute(a)!==q)e.setAttribute(a,q)}});
+ document.documentElement.lang=lang==='qu'?'qu':'es';busy=false}
+
+let lang;try{lang=localStorage.getItem('sereno-kichwa-v1-lang')||'qu'}catch(e){lang='qu'}
+function apply(){applyLang(document.body,lang);const b=document.getElementById('langBtn');b.textContent=lang==='qu'?'Español':'Kichwa';document.getElementById('provq').hidden=lang!=='qu'}
+document.getElementById('langBtn').onclick=()=>{lang=lang==='qu'?'es':'qu';try{localStorage.setItem('sereno-kichwa-v1-lang',lang)}catch(e){}apply()};
+apply();
 }
 </script>
 </body></html>

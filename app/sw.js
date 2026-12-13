@@ -1,6 +1,6 @@
-// Sereno: guarda la app en el teléfono para que funcione sin internet.
-const CACHE = 'sereno-v1';
-const FILES = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
+// Sereno Kichwa: guarda la app en el teléfono para que funcione sin internet.
+const CACHE = 'sereno-kichwa-v3';
+const FILES = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
